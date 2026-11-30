@@ -1,0 +1,61 @@
+GLINDA BOT — CONCRETE JUNGLE
+
+Nouveau dépôt conseillé : concretejungle-glinda-bot
+Ce dossier est indépendant du bot de bienvenue. Aucun fichier ni secret de l'ancien dépôt n'est utilisé.
+
+FICHIERS À METTRE DANS LE NOUVEAU DÉPÔT
+À la racine : bot.py, requirements.txt, posted_glinda.json, .gitignore et test_bot.py.
+Dans .github/workflows/ : glinda.yml.
+Le dossier .github commence par un point : bien vérifier sa présence après l'import.
+Si nécessaire, sur GitHub : Add file > Create new file, puis saisir .github/workflows/glinda.yml et y copier le YAML fourni.
+Mettre tous ces fichiers sur la branche par défaut (normalement main).
+
+WEBHOOK DISCORD
+Créer un nouveau webhook dans le salon texte voulu et le nommer Glinda Bot.
+Dans le NOUVEAU dépôt GitHub : Settings > Secrets and variables > Actions > New repository secret.
+Nom exact : DISCORD_WEBHOOK_GLINDA
+Valeur : l'URL complète du nouveau webhook Discord.
+Ne pas mettre l'URL dans bot.py, le YAML, un commit ou un fichier du dépôt.
+Glinda utilise l'avatar configuré sur ce nouveau webhook et affiche le nom Glinda Bot.
+
+DÉMARRAGE
+1. Ouvrir la lecture du sujet d'accompagnement aux invités quand la catégorie est prête.
+2. Dans Actions > Glinda Bot > Run workflow, choisir la branche par défaut.
+3. Optionnel : cocher dry_run pour vérifier la lecture sans envoyer ni enregistrer quoi que ce soit.
+4. Lancer une fois avec dry_run décoché pour initialiser l'historique.
+5. Le premier lancement normal mémorise l'existant SANS envoyer d'anciennes alertes.
+6. Les nouveaux sujets/messages créés ensuite seront détectés aux passages suivants.
+
+Si le sujet d'accompagnement est encore masqué, la surveillance des invités peut fonctionner. Le journal indique l'inaccessibilité de l'autre source et l'exécution est rouge. Son historique reste null jusqu'à sa première lecture réussie : les messages alors présents seront mémorisés sans alerte.
+
+SURVEILLANCE
+- f9-foreign-affairs : une alerte par nouveau sujet, jamais pour une simple réponse à un sujet déjà connu. Les annonces globales sont exclues. Tout nouveau sujet local est signalé, même créé par un compte membre.
+- t2685-we-got-you-demandes-d-accompagnement : une alerte par nouveau message dans CE sujet, pas dans les sujets voisins. Cela comprend les réponses du staff : le bot détecte les nouveaux messages, il ne devine pas leur intention.
+- Les pages suivantes sont parcourues ; les identifiants évitent les doublons après un changement de titre ou une modification de message.
+- Le fichier posted_glinda.json conserve deux historiques distincts. Ne pas le vider après le démarrage.
+
+MENTIONS
+Les deux alertes mentionnent uniquement le rôle Team Intégration : 1576684333740200007.
+Cet identifiant est déjà renseigné dans le code et dans TEAM_INTEGRATION_ROLE_ID du workflow.
+Les mentions @everyone, @here, les autres rôles et les utilisateurs ne sont pas autorisées par le payload.
+Le rôle doit être mentionnable pour que Discord puisse notifier ses membres ; leurs réglages individuels de notification s'appliquent.
+Si le bot est déjà installé, remplacer bot.py et .github/workflows/glinda.yml. Conserver l'historique posted_glinda.json existant.
+
+FRÉQUENCE ET HISTORIQUE
+Le workflow demande un passage toutes les cinq minutes, décalé à 02, 07, 12, etc. GitHub peut retarder les exécutions : ce n'est pas une garantie de notification sous cinq minutes.
+Le workflow doit pouvoir écrire sur la branche par défaut. En cas de restrictions, autoriser ce workflow à sauvegarder son historique (Settings > Actions > General > Workflow permissions, selon les règles du dépôt).
+Les alertes sont enregistrées après confirmation Discord, et les réussites partielles sont sauvegardées même si l'autre source échoue.
+Une coupure après réception par Discord mais avant sauvegarde durable, ou un échec de git push, peut exceptionnellement provoquer une nouvelle alerte au passage suivant. Vérifier tout échec de sauvegarde avant de relancer manuellement.
+Dans un dépôt public, GitHub peut désactiver une planification après 60 jours sans activité du dépôt ; réactiver le workflow dans Actions si nécessaire.
+
+TESTS
+pip install -r requirements.txt
+python -m unittest -v
+python bot.py --dry-run
+Les tests automatisés utilisent des réponses simulées et n'envoient aucun vrai message Discord.
+
+SOURCES
+GitHub — planification et ses limites :
+https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+Discord — webhooks, confirmation wait=true et mentions :
+https://docs.discord.com/developers/resources/webhook#execute-webhook

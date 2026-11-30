@@ -1,0 +1,11 @@
+Vérifications réalisées le 30 novembre 2026.
+
+- 16 tests automatisés : démarrage silencieux, nouvelles alertes, deux historiques indépendants, réponses aux sujets invités ignorées, titres modifiés, pagination filtrée, annonces globales et publicités exclues, source privée, échec partiel d'envoi, erreur de pagination, historique corrompu, dry-run, mentions limitées au rôle Team Intégration sur les deux alertes, rôle invalide refusé, limites de texte, limitation Discord, confirmation et confidentialité des erreurs.
+- Lecture publique réelle de f9 : 8 sujets locaux reconnus, annonces globales exclues.
+- Lecture publique réelle de t2685 : redirection vers la connexion, attendue tant que la catégorie est masquée. Aucun historique initialisé pour cette source.
+- Sélecteurs des messages vérifiés sur le HTML réel d'un autre sujet utilisant le même template : 7 messages reconnus, publicités p0 exclues, auteur Haneul Kim identifié.
+- YAML analysé ; syntaxe de la planification et droit contents: write vérifiés.
+- Aucun message Discord envoyé pendant ces tests.
+- Aucun changement effectué dans le dépôt du bot de bienvenue ni sur le forum.
+
+Reste à faire par l'utilisateur : importer le nouveau dépôt, créer le nouveau webhook et son secret, ouvrir la lecture de t2685 aux invités, puis lancer Glinda pour initialiser l'historique et vérifier les alertes réelles.
