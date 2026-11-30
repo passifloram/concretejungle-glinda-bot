@@ -1,0 +1,71 @@
+name: Glinda Bot
+
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Vérification sans message Discord ni modification d'historique"
+        type: boolean
+        default: false
+
+concurrency:
+  group: glinda-bot
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run-bot:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Glinda
+        env:
+          DISCORD_WEBHOOK_GLINDA: ${{ secrets.DISCORD_WEBHOOK_GLINDA }}
+          TEAM_INTEGRATION_ROLE_ID: "1576684333740200007"
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python bot.py --dry-run
+          else
+            python bot.py
+          fi
+
+      # Même si une source échoue, conserver les envois confirmés de l'autre.
+      - name: Save Glinda history
+        if: ${{ always() && inputs.dry_run != true }}
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ ! -f posted_glinda.json ]; then exit 0; fi
+          git config user.name "Glinda Bot"
+          git config user.email "glinda-bot@users.noreply.github.com"
+          git add posted_glinda.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Glinda: update notification history"
+          for attempt in 1 2 3; do
+            git fetch origin "$DEFAULT_BRANCH"
+            git rebase "origin/$DEFAULT_BRANCH"
+            if git push origin "HEAD:$DEFAULT_BRANCH"; then exit 0; fi
+            sleep 2
+          done
+          echo "Échec de sauvegarde de l'historique : vérifier avant de relancer les alertes."
+          exit 1
